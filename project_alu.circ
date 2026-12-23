@@ -196,16 +196,13 @@
       <a name="appearance" val="NewPins"/>
       <a name="label" val="M_0"/>
     </comp>
-    <comp lib="0" loc="(740,740)" name="Splitter">
-      <a name="facing" val="west"/>
-    </comp>
-    <comp lib="0" loc="(770,660)" name="Pin">
+    <comp lib="0" loc="(860,660)" name="Pin">
       <a name="appearance" val="NewPins"/>
       <a name="facing" val="west"/>
       <a name="label" val="c_out"/>
       <a name="type" val="output"/>
     </comp>
-    <comp lib="0" loc="(830,520)" name="Pin">
+    <comp lib="0" loc="(990,510)" name="Pin">
       <a name="appearance" val="NewPins"/>
       <a name="facing" val="west"/>
       <a name="label" val="s"/>
@@ -223,9 +220,9 @@
     <comp lib="1" loc="(720,500)" name="NOT Gate"/>
     <comp lib="1" loc="(720,660)" name="OR Gate"/>
     <comp lib="1" loc="(730,340)" name="AND Gate"/>
-    <comp lib="2" loc="(790,520)" name="Multiplexer">
-      <a name="select" val="2"/>
-    </comp>
+    <comp lib="2" loc="(800,460)" name="Multiplexer"/>
+    <comp lib="2" loc="(840,570)" name="Multiplexer"/>
+    <comp lib="2" loc="(860,510)" name="Multiplexer"/>
     <wire from="(230,320)" to="(320,320)"/>
     <wire from="(230,400)" to="(260,400)"/>
     <wire from="(230,480)" to="(270,480)"/>
@@ -255,7 +252,7 @@
     <wire from="(320,760)" to="(710,760)"/>
     <wire from="(350,440)" to="(360,440)"/>
     <wire from="(360,700)" to="(360,770)"/>
-    <wire from="(360,770)" to="(720,770)"/>
+    <wire from="(360,770)" to="(770,770)"/>
     <wire from="(410,420)" to="(430,420)"/>
     <wire from="(420,510)" to="(440,510)"/>
     <wire from="(430,420)" to="(430,600)"/>
@@ -292,7 +289,7 @@
     <wire from="(640,260)" to="(640,320)"/>
     <wire from="(640,320)" to="(650,320)"/>
     <wire from="(640,340)" to="(640,510)"/>
-    <wire from="(640,510)" to="(750,510)"/>
+    <wire from="(640,510)" to="(760,510)"/>
     <wire from="(650,320)" to="(650,360)"/>
     <wire from="(650,360)" to="(680,360)"/>
     <wire from="(660,550)" to="(690,550)"/>
@@ -303,16 +300,35 @@
     <wire from="(690,530)" to="(690,550)"/>
     <wire from="(690,530)" to="(750,530)"/>
     <wire from="(710,750)" to="(710,760)"/>
-    <wire from="(710,750)" to="(720,750)"/>
+    <wire from="(710,750)" to="(780,750)"/>
     <wire from="(720,500)" to="(750,500)"/>
-    <wire from="(720,660)" to="(770,660)"/>
-    <wire from="(720,760)" to="(720,770)"/>
+    <wire from="(720,660)" to="(860,660)"/>
     <wire from="(730,340)" to="(730,520)"/>
-    <wire from="(730,520)" to="(750,520)"/>
-    <wire from="(740,570)" to="(740,740)"/>
-    <wire from="(740,570)" to="(770,570)"/>
-    <wire from="(770,540)" to="(770,570)"/>
-    <wire from="(790,520)" to="(830,520)"/>
+    <wire from="(730,520)" to="(760,520)"/>
+    <wire from="(750,450)" to="(750,500)"/>
+    <wire from="(750,450)" to="(770,450)"/>
+    <wire from="(750,530)" to="(750,580)"/>
+    <wire from="(750,580)" to="(810,580)"/>
+    <wire from="(760,470)" to="(760,510)"/>
+    <wire from="(760,470)" to="(770,470)"/>
+    <wire from="(760,520)" to="(760,560)"/>
+    <wire from="(760,560)" to="(810,560)"/>
+    <wire from="(770,540)" to="(770,770)"/>
+    <wire from="(770,540)" to="(790,540)"/>
+    <wire from="(780,480)" to="(780,750)"/>
+    <wire from="(780,750)" to="(820,750)"/>
+    <wire from="(790,530)" to="(790,540)"/>
+    <wire from="(790,530)" to="(840,530)"/>
+    <wire from="(800,460)" to="(820,460)"/>
+    <wire from="(820,460)" to="(820,500)"/>
+    <wire from="(820,500)" to="(830,500)"/>
+    <wire from="(820,520)" to="(820,540)"/>
+    <wire from="(820,520)" to="(830,520)"/>
+    <wire from="(820,540)" to="(850,540)"/>
+    <wire from="(820,590)" to="(820,750)"/>
+    <wire from="(840,570)" to="(850,570)"/>
+    <wire from="(850,540)" to="(850,570)"/>
+    <wire from="(860,510)" to="(990,510)"/>
   </circuit>
   <circuit name="ALU4">
     <a name="appearance" val="logisim_evolution"/>
