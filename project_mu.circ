@@ -3667,10 +3667,29 @@
     <wire from="(810,340)" to="(810,980)"/>
   </circuit>
   <circuit name="MU512x32">
-    <a name="appearance" val="logisim_evolution"/>
+    <a name="appearance" val="custom"/>
     <a name="circuit" val="MU512x32"/>
     <a name="circuitnamedboxfixedsize" val="true"/>
     <a name="simulationFrequency" val="1.0"/>
+    <appear>
+      <text dominant-baseline="central" font-family="SansSerif" font-size="9" text-anchor="middle" x="64" y="169">read</text>
+      <text dominant-baseline="central" font-family="SansSerif" font-size="9" text-anchor="middle" x="64" y="179">write</text>
+      <text dominant-baseline="central" font-family="SansSerif" font-size="9" text-anchor="middle" x="186" y="128">data_out</text>
+      <text dominant-baseline="central" font-family="SansSerif" font-size="12" text-anchor="middle" x="131" y="153">512x32</text>
+      <text dominant-baseline="central" font-family="SansSerif" font-size="9" text-anchor="middle" x="73" y="190">clock</text>
+      <text dominant-baseline="central" font-family="SansSerif" font-size="9" text-anchor="middle" x="70" y="129">data_in</text>
+      <text dominant-baseline="central" font-family="SansSerif" font-size="12" text-anchor="middle" x="130" y="163">Memory Unit</text>
+      <text dominant-baseline="central" font-family="SansSerif" font-size="9" text-anchor="middle" x="71" y="140">address</text>
+      <polygon fill="none" points="50,186 60,191 50,196" stroke="#000000"/>
+      <rect fill="none" height="80" stroke="#000000" width="160" x="50" y="120"/>
+      <circ-anchor facing="east" x="210" y="130"/>
+      <circ-port dir="in" pin="210,110" x="50" y="190"/>
+      <circ-port dir="in" pin="210,210" x="50" y="170"/>
+      <circ-port dir="in" pin="210,240" x="50" y="180"/>
+      <circ-port dir="in" pin="220,70" x="50" y="140"/>
+      <circ-port dir="in" pin="260,40" x="50" y="130"/>
+      <circ-port dir="out" pin="260,10" x="210" y="130"/>
+    </appear>
     <comp lib="0" loc="(210,110)" name="Pin">
       <a name="appearance" val="NewPins"/>
       <a name="label" val="clock"/>
