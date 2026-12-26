@@ -7,6 +7,13 @@
 #set page(paper: "a4", margin: 1in)
 #set par(justify: true)
 
+#let comment = block.with(
+  width: 100%,
+  fill: rgb("#c08e8e"),
+  inset: 8pt,
+  radius: 4pt,
+)
+
 #show: ilm.with(
   title: [CS20 Project Report],
   authors: (
@@ -24,6 +31,10 @@
 // Display table of contents.
 #outline()
 
+/*===========================|
+|      START OF CONTENT      |
+|===========================*/
+
 = Design
 
 == IMU and DMU
@@ -32,38 +43,59 @@ The IMU and the DMU are handled by the Arduino. It maintains two arrays.
 
 The IMU is a length-$16$ array of $16$ bits each, storing the program's instructions. The DMU is a length-$16$ array of $4$ bits each. The Arduino fetches and decodes the instructions, retrieves operands from the IMU, loads the appropriate values into the registers, and writes the output of the ALU back into the DMU.
 
-== Arduino
+=== Arduino
 
-A
+#comment[CONTENT TBA]
 
-== Breadboard
+== CPU
 
-The breadboard contains the control unit and the ALU, the hardware responsible for performing the logic and arithmetic operations. The $4$-bit ALU is made up of $4$ interconnected $1$-bit ALUs. The control unit produces the necessary signals for each $1$-bit ALU to properly compute its output.
+The CPU can be broken down into two components. The arithmetic logic unit (ALU) performs some operation on two operands, $A$ and $B$, to produce $C$. The control unit determines the operation to be performed by the ALU.
 
-This design makes the ALU component easy to scale up. We can simply add as many $1$-bit ALUs as needed.
+=== Control Unit
 
-== Schematics
+The control unit takes a $4$ bit opcode to select between $7$ operations. Only the last $3$ least significant bits determine this operation. The control unit translates these bits into control signals that determine how the ALU processes its inputs. Four control signals are produced, which are computed as:
 
-A
+#figure(
+  table(
+    columns: 3,
+    align: center,
+    stroke: (x: none),
+    table.header("Signal", "Expression",  "Description"),
+    $sans("sub")$, $S_1 xor S_0$, [Negates input $B$ when 1],
+    $sans("zero"_A)$, $S_2 S_0$, [Sends 0 instead of $A$ into the ALU when 1],
+    [$M_0$], $S_2 + S_1 S'_0$, [Control Bit 0],
+    [$M_1$], $S_2 + S_1 S_0$, [Control Bit 1],
+  ),
+  caption: [Control Unit Signal Expressions and Descriptions]
+)
 
-== Control Unit
+The expressions for each of these control signals were derived using K-maps.
+#comment[I'm thinking that we can put all of our K-maps in an appendix or something]
 
-The opcode is $4$ bits, but only the last $3$ least significant bits determine the operation. The control unit translates these bits into signals that determine how the ALU processes its inputs. Four control signals are produced: $sans("sub")$, $sans("zero_A")$, $M_1$, and $M_0$.
+The control bits $M_0$ and $M_1$ are used to choose between 4 kinds of operations:
+#figure(
+  table(
+    columns: 2,
+    align: center,
+    stroke: (x: none),
+    table.header($M_1 M_0$, [Output OP $(S_2 S_1 S_0)$]),
 
-These are computed with the following expressions:
-$
-  sans("sub") &= S_1 xor S_0 \
-  sans("zero_A") &= S_2 S_0 \
-  M_1 &= S_2 + S_1 S_0 \
-  M_0 &= S_2 + S_1 S'_0.
-$
+    [$00$], [NOT $(001)$],
+    [$01$], [OR $(010)$],
+    [$10$], [AND $(011)$],
+    [$11$], [ADD/NEG/SUB $(1 X X)$]
+  ),
+  caption: [List of operations performed given $M_1 M_0$]
+)
 
-== 1-bit ALU
+Addition, negation, and subtraction can all be handled by manipulating inputs $A$ and $B$ then placing them in an adder. The logic for these operations is explained in the 1-bit ALU section.
+
+=== 1-bit ALU
 
 Each $1$-bit ALU has the following inputs:
 - $a$ and $b$, the input bits from $A$ and $B$;
 - $c_"in"$, the carry-in;
-- $sans("sub")$, $sans("zero_A")$, $M_1$, and $M_0$, the control bits from the control unit.
+- $sans("sub")$, $sans("zero"_A)$, $M_1$, and $M_0$, the control bits from the control unit.
 
 Each one has an output bit $r$ and a carry-out bit $c_"out"$.
 
@@ -84,11 +116,13 @@ If the operation is bitwise (i.e., one of bitwise NOT, OR, and AND), then we hav
     columns: 2,
     align: center,
     stroke: (x: none),
-    [OP], [$r$],
+    table.header([Operation], [Expression]),
+    [NOP], [$r$],
     [NOT], [$b'$],
     [OR], [$a + b$],
     [AND], [$a b$]
   ),
+  caption: [List of Bitwise Operation Outputs]
 )
 
 We don't care about the output $c_"out"$ in this case.
@@ -100,16 +134,16 @@ Otherwise, suppose the operation is ADD, NEG, or SUB. Let $c_0$ be the carry-in 
     columns: 8,
     align: (center + horizon),
     stroke: (x: none),
-    [OP $(S_2 S_1 S_0)$], [$sans("zero_A")$], [$sans("sub")$], [$x$], [$y$], [$c_0$], [$r$], [$c_"out"$],
+    table.header([OP $(S_2 S_1 S_0)$], [$sans("zero_A")$], [$sans("sub")$], [$x$], [$y$], [$c_0$], [$r$], [$c_"out"$]),
     [ADD $(100)$], [$0$], [$0$], [$a$], [$b$], [$0$], table.cell(rowspan: 3)[$x xor y xor c_"in"$], table.cell(rowspan: 3)[$x y + c_"in" (x xor y)$],
     [NEG $(101)$], [$1$], [$1$], [$0$], [$b'$], [$1$],
     [SUB $(110)$], [$0$], [$1$], [$a$], [$b'$], [$1$],
   ),
+  caption: [Calculation Details of 1XX Operations]
 )
+As can be seen in table 1.4, $r$ and $c_"out"$ can be calculated using the same expression for all three operations.
 
-The expressions for the control unit outputs $sans("zero_A")$ and $sans("sub")$ are derived from this using K-maps.
-
-== 4-bit ALU
+=== 4-bit ALU
 
 For the first $1$-bit ALU in the chain, we have
 - $a = A_0$,
@@ -121,28 +155,19 @@ For all other $1$-bit ALUs, we have
 - $b = B_i$,
 and $c_"in"$ takes the $c_"out"$ value of the previous $1$-bit ALU. For all $1$-bit ALUs, we have
 $
-  x &= a dot sans("zero_A")' \
+  x &= a dot sans("zero"_A)' \
   y &= b xor sans("sub") \
   r &= x xor y xor c_"in" \
   c_"out" &= x y + c_"in" (x xor y). 
 $
 
-The results of the $3$ bitwise operations and the result of the adder component are all computed, and then the final output is chosen through a $4:1$ MUX using $M_1$ and $M_0$ as control bits.
+=== Breadboard
 
-#figure(
-  table(
-    columns: 2,
-    align: center,
-    stroke: (x: none),
-    [$M_1 M_0$], [Output OP $(S_2 S_1 S_0)$],
-    [$00$], [NOT $(001)$],
-    [$01$], [OR $(010)$],
-    [$10$], [AND $(011)$],
-    [$11$], [ADD/NEG/SUB $(1 X X)$]
-  )
-)
+The breadboard contains the control unit and the ALU, the hardware responsible for performing the logic and arithmetic operations. The $4$-bit ALU is made up of $4$ interconnected $1$-bit ALUs. The control unit produces the necessary signals for each $1$-bit ALU to properly compute its output.
 
-The expressions for the control unit outputs $M_1$ and $M_0$ are derived from this using K-maps.
+#comment[Breadboard photo here]
+
+This design makes the ALU component easy to scale up. We can simply add as many $1$-bit ALUs as needed.
 
 = Testing
 
