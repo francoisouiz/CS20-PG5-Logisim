@@ -1,8 +1,28 @@
+#import "@preview/ilm:3.1.0": *
+#set text(lang: "en")
+
 #import "@preview/itemize:0.2.0" as el
 #set enum(numbering: "1.1.")
 #show: el.default-enum-list.with(auto-resuming: auto)
 #set page(paper: "a4", margin: 1in)
 #set par(justify: true)
+
+#show: ilm.with(
+  title: [CS20 Project Report],
+  authors: (
+    "PG-05",
+    "Gabriel Castillo, Mat San Juan, Ieuan Vinluan",
+    "Nathan Candelaria, Adam Lanuza, Francois Zingapan",
+
+  ),
+  date: datetime(year: 2025, month: 12, day: 27),
+)
+
+// Display cover page.
+#cover-page()
+
+// Display table of contents.
+#outline()
 
 = Design
 
@@ -155,3 +175,13 @@ with open("alu_tests.txt", "w") as f:
 ```
 
 The output for every possible input for all relevant operations is computed. All outputs are masked with $1111_2$ to ensure that the output contains at most the lowest $4$ bits. Then, these are written to a file so that we could use Logisim to test the circuit against these test cases. The circuit passed all tests generated.
+
+/*=========================|
+|      END OF CONTENT      |
+|=========================*/
+
+// Display list of figures, tables, and listings.
+#pagebreak(weak: true)
+#list-of-figures()
+#list-of-tables()
+#list-of-listings()
