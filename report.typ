@@ -43,6 +43,8 @@ The IMU and the DMU are handled by the Arduino. It maintains two arrays.
 
 The IMU is a length-$16$ array of $16$ bits each, storing the program's instructions. The DMU is a length-$16$ array of $4$ bits each. The Arduino fetches and decodes the instructions, retrieves operands from the IMU, loads the appropriate values into the registers, and writes the output of the ALU back into the DMU.
 
+#comment[I guess we put the part 2 stuff here]
+
 === Arduino
 
 #comment[CONTENT TBA]
@@ -200,6 +202,40 @@ with open("alu_tests.txt", "w") as f:
 ```
 
 The output for every possible input for all relevant operations is computed. All outputs are masked with $1111_2$ to ensure that the output contains at most the lowest $4$ bits. Then, these are written to a file so that we could use Logisim to test the circuit against these test cases. The circuit passed all tests generated.
+
+= Appendix
+
+== Control Unit
+
+Given the opcode $S_2 S_1 S_0$, the corresponding selector bits $M_1$ and $M_0$ are given by Table 1.2.
+
+We have the following K-maps.
+
+#figure(
+  table(
+    columns: 5,
+    align: (center + horizon),
+    stroke: (x: none),
+    table.header([$S_2 \\ S_1 S_0$], [$00$], [$01$], [$11$], [$10$]),
+    [$0$], [$X$], [$0$], [$1$], [$0$],
+    [$1$], [$1$], [$1$], [$X$], [$1$]
+  ),
+  caption: [ K-map for $M_1$]
+)
+
+#figure(
+  table(
+    columns: 5,
+    align: (center + horizon),
+    stroke: (x: none),
+    table.header([$S_2 \\ S_1 S_0$], [$00$], [$01$], [$11$], [$10$]),
+    [$0$], [$X$], [$0$], [$0$], [$1$],
+    [$1$], [$1$], [$1$], [$X$], [$1$]
+  ),
+  caption: [ K-map for $M_0$]
+)
+
+Thus, $M_1 = S_2 + S_1 S_0$ and $M_0 = S_2 + S'_0$.
 
 /*=========================|
 |      END OF CONTENT      |
