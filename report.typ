@@ -34,26 +34,26 @@
 /*===========================|
 |      START OF CONTENT      |
 |===========================*/
+= Simpler CS 20 Machine (Pt.1)
+== Design
 
-= Design
+=== Memory Units
 
-== IMU and DMU
-
-The IMU and the DMU are handled by the Arduino. It maintains two arrays.
+The Instruction Memory Unit (IMU) and the Data Memory Unit (DMU) are handled by the Arduino. It maintains two arrays.
 
 The IMU is a length-$16$ array of $16$ bits each, storing the program's instructions. The DMU is a length-$16$ array of $4$ bits each. The Arduino fetches and decodes the instructions, retrieves operands from the IMU, loads the appropriate values into the registers, and writes the output of the ALU back into the DMU.
 
 #comment[I guess we put the part 2 stuff here]
 
-=== Arduino
+==== Arduino
 
 #comment[CONTENT TBA]
 
-== CPU
+=== CPU
 
 The CPU can be broken down into two components. The arithmetic logic unit (ALU) performs some operation on two operands, $A$ and $B$, to produce $C$. The control unit determines the operation to be performed by the ALU.
 
-=== Control Unit
+==== Control Unit
 
 The control unit takes a $4$ bit opcode to select between $7$ operations. Only the last $3$ least significant bits determine this operation. The control unit translates these bits into control signals that determine how the ALU processes its inputs. Four control signals are produced, which are computed as:
 
@@ -92,7 +92,7 @@ The control bits $M_0$ and $M_1$ are used to choose between 4 kinds of operation
 
 Addition, negation, and subtraction can all be handled by manipulating inputs $A$ and $B$ then placing them in an adder. The logic for these operations is explained in the 1-bit ALU section.
 
-=== 1-bit ALU
+==== 1-bit ALU
 
 Each $1$-bit ALU has the following inputs:
 - $a$ and $b$, the input bits from $A$ and $B$;
@@ -145,7 +145,7 @@ Otherwise, suppose the operation is ADD, NEG, or SUB. Let $c_0$ be the carry-in 
 )
 As can be seen in table 1.4, $r$ and $c_"out"$ can be calculated using the same expression for all three operations.
 
-=== 4-bit ALU
+==== 4-bit ALU
 
 For the first $1$-bit ALU in the chain, we have
 - $a = A_0$,
@@ -163,7 +163,7 @@ $
   c_"out" &= x y + c_"in" (x xor y). 
 $
 
-=== Breadboard
+==== Breadboard
 
 The breadboard contains the control unit and the ALU, the hardware responsible for performing the logic and arithmetic operations. The $4$-bit ALU is made up of $4$ interconnected $1$-bit ALUs. The control unit produces the necessary signals for each $1$-bit ALU to properly compute its output.
 
@@ -171,9 +171,9 @@ The breadboard contains the control unit and the ALU, the hardware responsible f
 
 This design makes the ALU component easy to scale up. We can simply add as many $1$-bit ALUs as needed.
 
-= Testing
+== Testing
 
-== Logisim Circuit
+=== Logisim Circuit
 
 We verified the ALU's correctness using Logisim Evolution's "Test Vector" function. We generated the test file using the following Python program.
 
@@ -203,6 +203,83 @@ with open("alu_tests.txt", "w") as f:
 
 The output for every possible input for all relevant operations is computed. All outputs are masked with $1111_2$ to ensure that the output contains at most the lowest $4$ bits. Then, these are written to a file so that we could use Logisim to test the circuit against these test cases. The circuit passed all tests generated.
 
+= Fuller CS20 Machine (Pt.2)
+
+== Memory Units
+
+Using subcomponents, an 8 x 32 memory unit is implemented first, then expanded to 64 x 32 and finally expanded to a 512 x 32 memory unit, as required. 
+
+The initial 8 x 32 memory unit is implemented with D flip-flops using a 3-bit address. Using 1:8 demultiplexers, the address (as selector bits) directs the clock signal on the appropriate row, corresponding to a row. Similarly, using 32 8:1 multiplexers, the address directs which row is sent to the 32-bit output line. Read and write flags are also implemented. $mono("read")$ controls whether $mono("data_out")$ outputs the row's contents or just 0 while $mono("write")$ controls if the $mono("clock")$ signal is propagated to the D flip-flops or not. 
+
+The expanded 64 x 32 memory unit and 512 x 32 memory unit are implemented similarly to each other. For both, it takes 8 smaller memory units, and it uses 3 of the most significant address bits to "choose" which smaller memory unit is used. The "choosing" is done by enabling the write or read flags of the smaller memory unit depending on the bigger memory unit's flags. Finally, it directs the rest of the address bits to the smaller memory unit address.   
+
+#comment("insert images maybe")
+
+== 'Fuller' Central Processing Unit (CPU) 
+
+=== 32-bit Arithmetic Logic Unit (ALU)
+
+#comment("TODO")
+
+=== Control
+
+#comment("TODO")
+
+== Auxillary Components
+
+These are subcomponents that help with directing data from the memory units into the CPU and vise-versa.
+1. Program Counter (PC) is a 9-bit presettable counter that tracks the address of the instruction to be loaded. This either increments by 1 at the end of every instruction execution or is set to a specific address indicated by a JEZ instruction.  
+2. Current Instruction Register (CIR) is a 9-bit parallel-in parallel-out (PIPO) register stores the current instruction word depending on the address indicated in the Program Counter
+3. Operand Registers (OP1 & OP2) are 32-bit PIPO registers that store the current operands based on the current instruction.
+4. Step Counter (SC) is a 2-bit synchronous counter that tracks the current step of the processing cycle. This component increments on a *falling edge* as opposed to others. This is relevant in @Timing.
+These counters and registers are custom subcomponents made using D flip-flops and logic gates. Other auxillary components include multiplexers and demultiplexers of varying sizes made using 2:1 multiplexers, 1:2 demultiplexers, and logic gates.
+
+== Timing <Timing>
+To process a single instruction the CPU takes 4 clock cycles to fully execute the Fetch-Decode-Execute-Store instruction cycle.
+
+Cycle 1
+- Rising: $"IW"="CIR"[8:0] <- "IMU"["PC"[8:0]]$
+- Falling: $"SC" <- 00_2$
+Cycle 2
+- Rising: $"OP1" <- "DMU"["IW"[17:9]]$
+- Falling: $"SC" <- 01_2$
+Cycle 3:
+- Rising: $"OP2" <- "DMU"["IW"[8:0]]$ ; $"ALU32"$ should have an output
+- Falling: $"SC" <- 10_2$
+Cycle 4:
+- Rising: $"DMU"["IW"[26:18]] <- "ALU32 OUT"$ if $mono("write")=1$; $"PC" <- "IW"[26:18]$ if JEZ and valid ; otherwise, $"PC" <- "PC" + 1_2$
+- Falling: $"SC" <- 11_2$
+It is important to note that fetch finishes on the third cycle, and since the ALU and control components are combinational circuits, decode and execute also finishes on the third cycle. Store adequately finishes on the fourth cycle and the next instruction will be loaded on the next. It is important to note that the reason for four different cycles is that it is impossible to access the DMU in one single cycle. 
+
+#comment("need diagram for this i think")
+
+== Loader and Reader <loadandreader>
+While not necessary for the project, it provides an ample way to demonstrate how the CPU works and to *test* if it actually works (@testing). To load instructions and data, the $mono("load")$ flag must be set to 1. Per clock cycle, the target address ($i$) is incremented by $1_2$ starting from $0_2$ until the user stops loading onto the memory units. Before incrementing, $"IMU"[i] <- mono("IMU_load")$ and $"DMU"[i] <- mono("DMU_load")$. Similarly, to read data from the DMU, the $mono("read")$ flag must be set to 1. Per clock cycle, the target address again starts from $0_2$ and increments. At the same time, $mono("result") <- "DMU"[i]$.
+
+The implementation of a loader and reader requires additional multiplexers to adequately choose the correct address within the memory units as well as 9-bit counters to keep track of the target address.
+
+== Testing <testing>
+
+=== Assembler
+
+An assembler script is provided, which takes a script file (in plain .txt format) and generates test vectors for the circuit.
+
+#figure(
+  table(
+    columns: 2,
+    align: left,
+    stroke: (x: none),
+    table.header([Line], [Equivalent Expression]),
+    [$mono("SET A TO X")$], [$"DMU"[A]<-X$],
+    [$mono("OPER X Y TO A")$], [$"DMU"[A]<-"DMU"[X]* "DMU"[Y]$],
+    [$mono("OPER X RAW Y TO A")$], [$"DMU"[A]<-"DMU"[X]* Y$],
+    [$mono("JEZ TO A IF Y")$], [$"PC"<-"IMU"[A] "IF" "DMU"[Y] = 0 "ELSE" "PC"+1$]
+  ),
+  caption: [Format for assembler scripts]
+)
+
+=== Test Vectors
+A test vector for the CPU uses the input pins $mono("IMU_load, DMU_load, load, read,")$ and $mono("CLK")$ and the output pin $mono("result")$. The test vector is divided into three phases: load, process, and read. The load phase loads the  appropriate instructions and data while the read phase reads the DMU as discussed in @loadandreader. The process phase processes the loaded instructions and data as discussed in @Timing. It is important to note that the $mono("CLK")$ signal must be set to 0 before resetting or setting the $mono("load")$ and $mono("read")$ input pins.
 = Appendix
 
 == Control Unit
