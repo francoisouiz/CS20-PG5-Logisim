@@ -90,14 +90,16 @@ uint16_t make_instruction(int op, int dest, int a, int b) {
 }
 
 // IMU
-const int IMU_LEN = 8;
+const int IMU_LEN = 16;
 uint16_t IMU[IMU_LEN] = {
   make_instruction(0b0100, 2, 0, 1),
   make_instruction(0b1110, 3, 1, 2),
   make_instruction(0b0010, 4, 0, 1),
   make_instruction(0b0101, 5, 0, 1),
   make_instruction(0b0000, 0, 0, 1),
-  0, 0, 0
+  0, 0, 0,
+  0, 0, 0, 0,
+  0, 0, 0, 0
 };
 
 void push_register(uint8_t data_pin, uint8_t clk_pin, uint8_t value) {
@@ -196,7 +198,7 @@ The control unit takes a $4$ bit opcode to select between $7$ operations. Only t
     stroke: (x: none),
     table.header("Signal", "Expression",  "Description"),
     $sans("sub")$, $S_1 xor S_0$, [Negates input $B$ when 1],
-    $sans("zero"_A)$, $S_2 S_0$, [Sends 0 instead of $A$ into the ALU when 1],
+    $sans("zero")_A$, $S_2 S_0$, [Sends 0 instead of $A$ into the ALU when 1],
     [$M_0$], $S_2 + S'_0$, [Control Bit 0],
     [$M_1$], $S_2 + S_1 S_0$, [Control Bit 1],
   ),
@@ -205,7 +207,7 @@ The control unit takes a $4$ bit opcode to select between $7$ operations. Only t
 
 The expressions for each of these control signals were derived using K-maps; these are shown in @control-unit.
 
-The control bits $M_0$ and $M_1$ are used to choose between 4 kinds of operations:
+The control bits $M_0$ and $M_1$ are used to choose between 4 kinds of operations in the 4-bit ALU:
 #figure(
   table(
     columns: 2,
@@ -219,7 +221,7 @@ The control bits $M_0$ and $M_1$ are used to choose between 4 kinds of operation
     [$11$], [ADD/NEG/SUB $(1 X X)$]
   ),
   caption: [List of operations performed given $M_1 M_0$]
-)
+) <table-selector>
 
 Addition, negation, and subtraction can all be handled by manipulating inputs $A$ and $B$ then placing them in an adder. The logic for these operations is explained in the 1-bit ALU section.
 
@@ -228,7 +230,7 @@ Addition, negation, and subtraction can all be handled by manipulating inputs $A
 Each $1$-bit ALU has the following inputs:
 - $a$ and $b$, the input bits from $A$ and $B$;
 - $c_"in"$, the carry-in;
-- $sans("sub")$, $sans("zero"_A)$, $M_1$, and $M_0$, the control bits from the control unit.
+- $sans("sub")$, $sans("zero")_A$, $M_1$, and $M_0$, the control bits from the control unit.
 
 Each one has an output bit $r$ and a carry-out bit $c_"out"$.
 
@@ -267,7 +269,7 @@ Otherwise, suppose the operation is ADD, NEG, or SUB. Let $c_0$ be the carry-in 
     columns: 8,
     align: (center + horizon),
     stroke: (x: none),
-    table.header([OP $(S_2 S_1 S_0)$], [$sans("zero_A")$], [$sans("sub")$], [$x$], [$y$], [$c_0$], [$r$], [$c_"out"$]),
+    table.header([OP $(S_2 S_1 S_0)$], [$sans("zero")_A$], [$sans("sub")$], [$x$], [$y$], [$c_0$], [$r$], [$c_"out"$]),
     [ADD $(100)$], [$0$], [$0$], [$a$], [$b$], [$0$], table.cell(rowspan: 3)[$x xor y xor c_"in"$], table.cell(rowspan: 3)[$x y + c_"in" (x xor y)$],
     [NEG $(101)$], [$1$], [$1$], [$0$], [$b'$], [$1$],
     [SUB $(110)$], [$0$], [$1$], [$a$], [$b'$], [$1$],
@@ -275,6 +277,8 @@ Otherwise, suppose the operation is ADD, NEG, or SUB. Let $c_0$ be the carry-in 
   caption: [Calculation Details of 1XX Operations]
 )
 As can be seen in table 1.4, $r$ and $c_"out"$ can be calculated using the same expression for all three operations.
+
+Note that all bitwise operations and the arithmetic sum are computed in parallel. A 4:1 multiplexer (constructed using three 2:1 multiplexers) returns the appropriate result using the control bits $M_1$ and $M_0$. The corresponding operations for all possible $M_1$ and $M_0$ are shown in @table-selector.
 
 ==== 4-bit ALU
 
@@ -288,11 +292,13 @@ For all other $1$-bit ALUs, we have
 - $b = B_i$,
 and $c_"in"$ takes the $c_"out"$ value of the previous $1$-bit ALU. For all $1$-bit ALUs, we have
 $
-  x &= a dot sans("zero"_A)' \
+  x &= a dot sans("zero")'_A \
   y &= b xor sans("sub") \
   r &= x xor y xor c_"in" \
   c_"out" &= x y + c_"in" (x xor y). 
 $
+
+The expression for $x$ allows $A$ to be replaced by $0$ for negation, while the expression for $y$ complements $B$ when performing negation or subtraction.
 
 ==== Breadboard
 
@@ -336,6 +342,10 @@ with open("alu_tests.txt", "w") as f:
 
 The output for every possible input for all relevant operations is computed. All outputs are masked with $1111_2$ to ensure that the output contains at most the lowest $4$ bits. Then, these are written to a file so that we could use Logisim to test the circuit against these test cases. The circuit passed all tests generated.
 
+=== Physical Circuit
+
+We verified the correctness of the circuit by running many sample IMUs, verifying the result shown for each calculation, and ensuring the resulting DMU printed on the Serial Monitor was correct.
+
 = Fuller CS20 Machine (Pt.2)
 
 == Memory Units
@@ -361,7 +371,7 @@ The control unit produces more control bits to handle the new functionalities. T
     stroke: (x: none),
     table.header("Signal", "Expression",  "Description"),
     $sans("sub")$, $S_1 xor S_0$, [Negates input $B$ when 1],
-    $sans("zero"_A)$, $S_2 S_0$, [Sends 0 instead of $A$ into the ALU when 1],
+    $sans("zero")_A$, $S_2 S_0$, [Sends 0 instead of $A$ into the ALU when 1],
     [$M_0$], $S_2 + S'_0$, [Control Bit 0],
     [$M_1$], $S_2 + S_1 S_0$, [Control Bit 1],
     [$sans("write")$], [$S'_4 (S_2 xor S_1)' (S_1 xor S_0)'$], [CPU should write to DMU if and only if $sans("write")$ = 1],
@@ -380,21 +390,46 @@ The inputs and outputs of the involved subcircuits for the 32-bit ALU are shown 
     columns: 3,
     align: (center + horizon),
     table.header([Circuit], [Inputs], [Outputs]),
-    [All circuits], [ $sans("zero_A")$ -- treat $A$ input as zero if using adder \ $sans("sub")$ -- $1$ if and only if operation is subraction or negation \ $M_1$ -- selector bit for choosing what value is returned \ $M_0$ -- selector bit for choosing what value is returned], [--],
-    [ALU1], [$a$ -- input bit \ $b$ -- input bit \ $c_"in"$ -- carry in for adder operations], [$r$ -- output bit \ $c_"out"$ -- carry out for adder operations],
-    [ALU8], [$A$ -- 8-bit input operand \ $B$ -- 8-bit input operand \ $c_"in"$ -- carry in for adder operations], [$r$ -- 8-bit output \ $c_"out"$ -- carry out for adder operations],
-    [ALU32], [$A$ -- 32-bit input operand \ $B$ -- 32-bit input operand], [$C$ -- 32-bit output]
+    [CTRL5], [$O P$ -- 5-bit opcode], [$sans("sub")$, $sans("zero")_A$, $M_0$, $M_1$, $sans("write")$, $sans("jez")$, $sans("use_imu")$],
+    [ALU1], [$a$ -- input bit \ $b$ -- input bit \ $c_"in"$ -- carry in for adder operations \ $sans("sub")$, $sans("zero")_A$, $M_0$, $M_1$ -- control bits], [$r$ -- output bit \ $c_"out"$ -- carry out for adder operations],
+    [ALU8], [$A$ -- 8-bit input operand \ $B$ -- 8-bit input operand \ $c_"in"$ -- carry in for adder operations \ $sans("sub")$, $sans("zero")_A$, $M_0$, $M_1$ -- control bits], [$r$ -- 8-bit output \ $c_"out"$ -- carry out for adder operations],
+    [ALU32], [$A$ -- 32-bit input operand \ $B$ -- 32-bit input operand \ $sans("sub")$, $sans("zero")_A$, $M_0$, $M_1$ -- control bits], [$C$ -- 32-bit output]
   ),
   caption: [32-bit ALU Subcircuits]
 )
 
+The control signals $sans("sub")$, $sans("zero")_A$, $M_0$, $M_1$ are shared by all ALU subcircuits and are computed once by the control unit CTRL5.
+
 The 32-bit ALU (ALU32) is responsible for performing the arithmetic and bitwise operations required by the CPU. It is constructed using four $8$-bit ALUs (ALU8), each of which consists of eight interconnected 1-bit ALUs (ALU1), resulting in a total of $32$ individual ALU slices.
 
-ALU32 receives the same inputs as the $4$-bit ALU in part $1$, namely the first operand $A$, the second operand $B$, the operation $O P$, and the control bits $sans("sub")$, $sans("zero_A")$, $M_1$, and $M_0$. The differences are that $A$ and $B$ now take up $32$ bits, and $O P$ takes up $5$ bits.
+ALU32 receives the first operand $A$, the second operand $B$, and the control bits $sans("sub")$, $sans("zero")_A$, $M_1$, and $M_0$. Splitters divide the two operands into four $8$-bit sections, which are processed by the four ALU8s. Within each ALU8, the 8-bit inputs are further split into individual bits for the ALU1s.
 
-Splitters divide the two operands into four $8$-bit sections, which are processed by the four ALU8s. Within each ALU8, the 8-bit inputs are further split into individual bits for the ALU1s.
+Each ALU1 can perform bitwise NOT, bitwise OR, bitwise AND, addition, negation, and subtraction. Like in part 1, the operations addition, negation, and subtraction are performed using a single full adder, since
+$
+  A - B = A + B' + 1
+$
+and
+$
+  -B = B' + 1.
+$
+Before entering the adder, the input operands $a$ and $b$ are transformed using the control bits. Specifically, the effective addends are given by
+$
+  x := a dot sans("zero")'_A
+$
+and
+$
+  y := b xor sans("sub").
+$
 
-Each ALU1 can perform bitwise NOT, bitwise OR, bitwise AND, addition, negation, and subtraction. Like in part 1, the operations addition, negation, and subtraction are performed using a single full adder.
+The resulting bitwise operations and arithmetic sum are computed in parallel, and a 4:1 multiplexer returns the appropriate result according to the selector bits $M_1 M_0$. The selection is the same as the selection for the 4-bit ALU of part 1; it is shown in @table-selector. Note that the carry-out is only relevant for arithmetic operations and is not used when performing the bitwise operations.
+
+Within each ALU8, the 32 ALU1 subcircuits are connected so that the carry out of an ALU1 is the carry in of the next ALU1. This allows carries to propagate from the LSB to the MSB. The carry out of the last ALU1 is then the output $c_"out"$ of the ALU8.
+
+Within ALU32, the ALU8s are connected in the same way. The carry out of an ALU8 is the carry in of the next ALU8, which allows arithmetic operations to be done correctly.
+
+The carry in of the first ALU1 is determined by the control bit $sans("sub")$. During addition, the carry in is $0$, while during negation and subtraction, the carry in is $1$. This carry in is the additional $+1$ required by Equations $(2.1)$ and $(2.2)$.
+
+Finally, the 8-bit outputs of the four ALU8s are recombined using splitters to form the 32-bit output $C$ of the ALU32.
 
 == Auxillary Components
 
@@ -453,7 +488,7 @@ An assembler script is provided, which takes a script file (in plain .txt format
 A test vector for the CPU uses the input pins $mono("IMU_load, DMU_load, load, read,")$ and $mono("CLK")$ and the output pin $mono("result")$. The test vector is divided into three phases: load, process, and read. The load phase loads the  appropriate instructions and data while the read phase reads the DMU as discussed in @loadandreader. The process phase processes the loaded instructions and data as discussed in @Timing. It is important to note that the $mono("CLK")$ signal must be set to 0 before resetting or setting the $mono("load")$ and $mono("read")$ input pins.
 = Appendix
 
-== Control Unit <control-unit>
+== K-maps for Control Unit <control-unit>
 
 Given the opcode $S_2 S_1 S_0$, the corresponding selector bits $M_1$ and $M_0$ are given by Table 1.2.
 

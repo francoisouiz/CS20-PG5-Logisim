@@ -15,14 +15,16 @@ uint16_t make_instruction(int op, int dest, int a, int b) {
 }
 
 // IMU
-const int IMU_LEN = 8;
+const int IMU_LEN = 16;
 uint16_t IMU[IMU_LEN] = {
   make_instruction(0b0100, 2, 0, 1),
   make_instruction(0b1110, 3, 1, 2),
   make_instruction(0b0010, 4, 0, 1),
   make_instruction(0b0101, 5, 0, 1),
   make_instruction(0b0000, 0, 0, 1),
-  0, 0, 0
+  0, 0, 0,
+  0, 0, 0, 0,
+  0, 0, 0, 0
 };
 
 void push_register(uint8_t data_pin, uint8_t clk_pin, uint8_t value) {
