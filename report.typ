@@ -192,24 +192,24 @@ The control unit takes a $4$ bit opcode to select between $7$ operations. Only t
 #figure(
   table(
     columns: 3,
-    align: center,
+    align: (center + horizon),
     stroke: (x: none),
     table.header("Signal", "Expression",  "Description"),
     $sans("sub")$, $S_1 xor S_0$, [Negates input $B$ when 1],
     $sans("zero"_A)$, $S_2 S_0$, [Sends 0 instead of $A$ into the ALU when 1],
-    [$M_0$], $S_2 + S_1 S'_0$, [Control Bit 0],
+    [$M_0$], $S_2 + S'_0$, [Control Bit 0],
     [$M_1$], $S_2 + S_1 S_0$, [Control Bit 1],
   ),
   caption: [Control Unit Signal Expressions and Descriptions]
 )
 
-The expressions for each of these control signals were derived using K-maps.
+The expressions for each of these control signals were derived using K-maps; these are shown in @control-unit.
 
 The control bits $M_0$ and $M_1$ are used to choose between 4 kinds of operations:
 #figure(
   table(
     columns: 2,
-    align: center,
+    align: (center + horizon),
     stroke: (x: none),
     table.header($M_1 M_0$, [Output OP $(S_2 S_1 S_0)$]),
 
@@ -232,7 +232,7 @@ Each $1$-bit ALU has the following inputs:
 
 Each one has an output bit $r$ and a carry-out bit $c_"out"$.
 
-The $1$-bit ALU is designed using the idea that the bitwise NOT, OR, and AND operations could be done bit per bit, while ADD, NEG, and SUB could be done using a single adder. In particular,
+The $1$-bit ALU is designed using the idea that the bitwise NOT, OR, and AND operations could be done bit per bit, while ADD, NEG, and SUB could be done using a single full adder. In particular,
 $
   A - B = A + B' + 1,
 $
@@ -247,7 +247,7 @@ If the operation is bitwise (i.e., one of bitwise NOT, OR, and AND), then we hav
 #figure(
   table(
     columns: 2,
-    align: center,
+    align: (center + horizon),
     stroke: (x: none),
     table.header([Operation], [Expression]),
     [NOP], [$r$],
@@ -297,6 +297,8 @@ $
 ==== Breadboard
 
 The breadboard contains the control unit and the ALU, the hardware responsible for performing the logic and arithmetic operations. The $4$-bit ALU is made up of $4$ interconnected $1$-bit ALUs. The control unit produces the necessary signals for each $1$-bit ALU to properly compute its output.
+
+The inputs $A$, $B$, and $O P$ are stored in two 8-bit SIPO registers. These inputs and the output $C$ are shown using LEDs.
 
 #comment[Breadboard photo here]
 
@@ -355,12 +357,12 @@ The control unit produces more control bits to handle the new functionalities. T
 #figure(
   table(
     columns: 3,
-    align: center,
+    align: (center + horizon),
     stroke: (x: none),
     table.header("Signal", "Expression",  "Description"),
     $sans("sub")$, $S_1 xor S_0$, [Negates input $B$ when 1],
     $sans("zero"_A)$, $S_2 S_0$, [Sends 0 instead of $A$ into the ALU when 1],
-    [$M_0$], $S_2 + S_1 S'_0$, [Control Bit 0],
+    [$M_0$], $S_2 + S'_0$, [Control Bit 0],
     [$M_1$], $S_2 + S_1 S_0$, [Control Bit 1],
     [$sans("write")$], [$S'_4 (S_2 xor S_1)' (S_1 xor S_0)'$], [CPU should write to DMU if and only if $sans("write")$ = 1],
     [$sans("jez")$], [$S_4 S'_3 S'_2 S'_1 S'_0$], [$sans("jez") = 1$ if and only if operation is JEZ],
@@ -371,7 +373,28 @@ The control unit produces more control bits to handle the new functionalities. T
 
 === 32-bit Arithmetic Logic Unit (ALU)
 
-#comment("TODO")
+The inputs and outputs of the involved subcircuits for the 32-bit ALU are shown below.
+
+#figure(
+  table(
+    columns: 3,
+    align: (center + horizon),
+    table.header([Circuit], [Inputs], [Outputs]),
+    [All circuits], [ $sans("zero_A")$ -- treat $A$ input as zero if using adder \ $sans("sub")$ -- $1$ if and only if operation is subraction or negation \ $M_1$ -- selector bit for choosing what value is returned \ $M_0$ -- selector bit for choosing what value is returned], [--],
+    [ALU1], [$a$ -- input bit \ $b$ -- input bit \ $c_"in"$ -- carry in for adder operations], [$r$ -- output bit \ $c_"out"$ -- carry out for adder operations],
+    [ALU8], [$A$ -- 8-bit input operand \ $B$ -- 8-bit input operand \ $c_"in"$ -- carry in for adder operations], [$r$ -- 8-bit output \ $c_"out"$ -- carry out for adder operations],
+    [ALU32], [$A$ -- 32-bit input operand \ $B$ -- 32-bit input operand], [$C$ -- 32-bit output]
+  ),
+  caption: [32-bit ALU Subcircuits]
+)
+
+The 32-bit ALU (ALU32) is responsible for performing the arithmetic and bitwise operations required by the CPU. It is constructed using four $8$-bit ALUs (ALU8), each of which consists of eight interconnected 1-bit ALUs (ALU1), resulting in a total of $32$ individual ALU slices.
+
+ALU32 receives the same inputs as the $4$-bit ALU in part $1$, namely the first operand $A$, the second operand $B$, the operation $O P$, and the control bits $sans("sub")$, $sans("zero_A")$, $M_1$, and $M_0$. The differences are that $A$ and $B$ now take up $32$ bits, and $O P$ takes up $5$ bits.
+
+Splitters divide the two operands into four $8$-bit sections, which are processed by the four ALU8s. Within each ALU8, the 8-bit inputs are further split into individual bits for the ALU1s.
+
+Each ALU1 can perform bitwise NOT, bitwise OR, bitwise AND, addition, negation, and subtraction. Like in part 1, the operations addition, negation, and subtraction are performed using a single full adder.
 
 == Auxillary Components
 
@@ -430,7 +453,7 @@ An assembler script is provided, which takes a script file (in plain .txt format
 A test vector for the CPU uses the input pins $mono("IMU_load, DMU_load, load, read,")$ and $mono("CLK")$ and the output pin $mono("result")$. The test vector is divided into three phases: load, process, and read. The load phase loads the  appropriate instructions and data while the read phase reads the DMU as discussed in @loadandreader. The process phase processes the loaded instructions and data as discussed in @Timing. It is important to note that the $mono("CLK")$ signal must be set to 0 before resetting or setting the $mono("load")$ and $mono("read")$ input pins.
 = Appendix
 
-== Control Unit
+== Control Unit <control-unit>
 
 Given the opcode $S_2 S_1 S_0$, the corresponding selector bits $M_1$ and $M_0$ are given by Table 1.2.
 
@@ -460,7 +483,7 @@ We have the following K-maps.
   caption: [ K-map for $M_0$]
 )
 
-Thus, $M_1 = S_2 + S_1 S_0$ and $M_0 = S_2 + S'_0$.
+Thus, $M_1 = S_2 + S_1 S_0$ and $M_0 = S_2 + S'_0$. These hold for the control units of both parts.
 
 /*=========================|
 |      END OF CONTENT      |
