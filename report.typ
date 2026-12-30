@@ -1,6 +1,9 @@
 #import "@preview/ilm:3.1.0": *
 #set text(lang: "en")
 
+#import "@preview/fletcher:0.6.0" as fletcher: diagram, node, edge
+#import "@preview/nth:1.0.1": *
+
 #import "@preview/itemize:0.2.0" as el
 #set enum(numbering: "1.1.")
 #show: el.default-enum-list.with(auto-resuming: auto)
@@ -183,7 +186,7 @@ void loop() {
 }
 ```
 
-=== CPU
+=== Central Processing Unit (CPU)
 
 The CPU can be broken down into two components. The arithmetic logic unit (ALU) performs some operation on two operands, $A$ and $B$, to produce $C$. The control unit determines the operation to be performed by the ALU.
 
@@ -348,7 +351,8 @@ We verified the correctness of the circuit by running many sample IMUs, verifyin
 
 = Fuller CS20 Machine (Pt.2)
 
-== Memory Units
+== Design
+=== Memory Units
 
 Using subcomponents, an 8 x 32 memory unit is implemented first, then expanded to 64 x 32 and finally expanded to a 512 x 32 memory unit, as required. 
 
@@ -358,9 +362,9 @@ The expanded 64 x 32 memory unit and 512 x 32 memory unit are implemented simila
 
 #comment("insert images maybe")
 
-== 'Fuller' Central Processing Unit (CPU) 
+=== 'Fuller' CPU 
 
-=== Control
+==== Control
 
 The control unit produces more control bits to handle the new functionalities. These control bit outputs and their purposes are shown below.
 
@@ -381,7 +385,7 @@ The control unit produces more control bits to handle the new functionalities. T
   caption: [Control Unit Signal Expressions and Descriptions]
 )
 
-=== 32-bit Arithmetic Logic Unit (ALU)
+==== 32-bit ALU
 
 The inputs and outputs of the involved subcircuits for the 32-bit ALU are shown below.
 
@@ -389,6 +393,7 @@ The inputs and outputs of the involved subcircuits for the 32-bit ALU are shown 
   table(
     columns: 3,
     align: (center + horizon),
+    stroke: (x: none),
     table.header([Circuit], [Inputs], [Outputs]),
     [CTRL5], [$O P$ -- 5-bit opcode], [$sans("sub")$, $sans("zero")_A$, $M_0$, $M_1$, $sans("write")$, $sans("jez")$, $sans("use_imu")$],
     [ALU1], [$a$ -- input bit \ $b$ -- input bit \ $c_"in"$ -- carry in for adder operations \ $sans("sub")$, $sans("zero")_A$, $M_0$, $M_1$ -- control bits], [$r$ -- output bit \ $c_"out"$ -- carry out for adder operations],
@@ -431,7 +436,7 @@ The carry in of the first ALU1 is determined by the control bit $sans("sub")$. D
 
 Finally, the 8-bit outputs of the four ALU8s are recombined using splitters to form the 32-bit output $C$ of the ALU32.
 
-== Auxillary Components
+=== Auxillary Components
 
 These are subcomponents that help with directing data from the memory units into the CPU and vise-versa.
 1. Program Counter (PC) is a 9-bit presettable counter that tracks the address of the instruction to be loaded. This either increments by 1 at the end of every instruction execution or is set to a specific address indicated by a JEZ instruction.  
@@ -440,24 +445,12 @@ These are subcomponents that help with directing data from the memory units into
 4. Step Counter (SC) is a 2-bit synchronous counter that tracks the current step of the processing cycle. This component increments on a *falling edge* as opposed to others. This is relevant in @Timing.
 These counters and registers are custom subcomponents made using D flip-flops and logic gates. Other auxillary components include multiplexers and demultiplexers of varying sizes made using 2:1 multiplexers, 1:2 demultiplexers, and logic gates.
 
-== Timing <Timing>
+=== Timing <Timing>
 To process a single instruction the CPU takes 4 clock cycles to fully execute the Fetch-Decode-Execute-Store instruction cycle.
+#figure(
+  image("media/diagram_for_timing.png"), caption: [Diagram for CPU computation cycle])
 
-Cycle 1
-- Rising: $"IW"="CIR"[8:0] <- "IMU"["PC"[8:0]]$
-- Falling: $"SC" <- 00_2$
-Cycle 2
-- Rising: $"OP1" <- "DMU"["IW"[17:9]]$
-- Falling: $"SC" <- 01_2$
-Cycle 3:
-- Rising: $"OP2" <- "DMU"["IW"[8:0]]$ ; $"ALU32"$ should have an output
-- Falling: $"SC" <- 10_2$
-Cycle 4:
-- Rising: $"DMU"["IW"[26:18]] <- "ALU32 OUT"$ if $mono("write")=1$; $"PC" <- "IW"[26:18]$ if JEZ and valid ; otherwise, $"PC" <- "PC" + 1_2$
-- Falling: $"SC" <- 11_2$
-It is important to note that fetch finishes on the third cycle, and since the ALU and control components are combinational circuits, decode and execute also finishes on the third cycle. Store adequately finishes on the fourth cycle and the next instruction will be loaded on the next. It is important to note that the reason for four different cycles is that it is impossible to access the DMU in one single cycle. 
-
-#comment("need diagram for this i think")
+It is important to note that fetch finishes on the third cycle, and since the ALU and control components are combinational circuits, decode and execute also finishes on the third cycle. Store adequately finishes on the fourth cycle and the next instruction will be loaded on the next. It is important to note that the reason for four different cycles is that it is impossible to access the DMU in one single cycle.
 
 == Loader and Reader <loadandreader>
 While not necessary for the project, it provides an ample way to demonstrate how the CPU works and to *test* if it actually works (@testing). To load instructions and data, the $mono("load")$ flag must be set to 1. Per clock cycle, the target address ($i$) is incremented by $1_2$ starting from $0_2$ until the user stops loading onto the memory units. Before incrementing, $"IMU"[i] <- mono("IMU_load")$ and $"DMU"[i] <- mono("DMU_load")$. Similarly, to read data from the DMU, the $mono("read")$ flag must be set to 1. Per clock cycle, the target address again starts from $0_2$ and increments. At the same time, $mono("result") <- "DMU"[i]$.
@@ -468,7 +461,7 @@ The implementation of a loader and reader requires additional multiplexers to ad
 
 === Assembler
 
-An assembler script is provided, which takes a script file (in plain .txt format) and generates test vectors for the circuit.
+An assembler script is provided (`cpu_compiler.py`), which takes a script file (in plain `.txt` format) and generates test vectors for the circuit.
 
 #figure(
   table(
