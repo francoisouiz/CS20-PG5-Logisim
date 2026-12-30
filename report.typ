@@ -309,7 +309,10 @@ The breadboard contains the control unit and the ALU, the hardware responsible f
 
 The inputs $A$, $B$, and $O P$ are stored in two 8-bit SIPO registers. These inputs and the output $C$ are shown using LEDs.
 
-#comment[Breadboard photo here]
+#figure(
+  image("media/breadboard.jpg", width: 75%),
+  caption: "4-Bit ALU Breadboard"
+)
 
 This design makes the ALU component easy to scale up. We can simply add as many $1$-bit ALUs as needed.
 
