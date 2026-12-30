@@ -688,11 +688,10 @@
     <comp lib="1" loc="(630,170)" name="XOR Gate"/>
     <comp lib="1" loc="(650,620)" name="AND Gate"/>
     <comp lib="1" loc="(730,240)" name="AND Gate"/>
-    <comp lib="1" loc="(730,380)" name="AND Gate">
+    <comp lib="1" loc="(810,310)" name="OR Gate"/>
+    <comp lib="1" loc="(810,440)" name="OR Gate">
       <a name="negate0" val="true"/>
     </comp>
-    <comp lib="1" loc="(810,310)" name="OR Gate"/>
-    <comp lib="1" loc="(810,440)" name="OR Gate"/>
     <wire from="(210,190)" to="(210,210)"/>
     <wire from="(210,210)" to="(230,210)"/>
     <wire from="(250,160)" to="(260,160)"/>
@@ -741,7 +740,7 @@
     <wire from="(420,500)" to="(430,500)"/>
     <wire from="(430,170)" to="(430,260)"/>
     <wire from="(430,170)" to="(570,170)"/>
-    <wire from="(430,260)" to="(650,260)"/>
+    <wire from="(430,260)" to="(680,260)"/>
     <wire from="(440,160)" to="(440,220)"/>
     <wire from="(440,160)" to="(570,160)"/>
     <wire from="(440,220)" to="(660,220)"/>
@@ -772,15 +771,12 @@
     <wire from="(640,330)" to="(640,460)"/>
     <wire from="(640,330)" to="(760,330)"/>
     <wire from="(640,460)" to="(760,460)"/>
-    <wire from="(650,260)" to="(650,400)"/>
-    <wire from="(650,260)" to="(680,260)"/>
-    <wire from="(650,400)" to="(680,400)"/>
     <wire from="(650,620)" to="(670,620)"/>
     <wire from="(660,220)" to="(660,360)"/>
     <wire from="(660,220)" to="(680,220)"/>
-    <wire from="(660,360)" to="(670,360)"/>
-    <wire from="(670,360)" to="(680,360)"/>
+    <wire from="(660,360)" to="(730,360)"/>
     <wire from="(730,240)" to="(760,240)"/>
+    <wire from="(730,360)" to="(730,380)"/>
     <wire from="(730,380)" to="(760,380)"/>
     <wire from="(760,240)" to="(760,290)"/>
     <wire from="(760,380)" to="(760,420)"/>
