@@ -10,6 +10,7 @@ KEYWORDS = {
     "SET", "TO", "NOT", "OR", "AND", "ADD", "NEG", "SUB", "JEZ", "RAW", "IF", "TO"
 }
 OPS = {
+    "NOP" : 0,
     "NOT" : 1 << 27, 
     "OR"  : 2 << 27, 
     "AND" : 3 << 27, 
