@@ -363,7 +363,14 @@ The initial 8 x 32 memory unit is implemented with D flip-flops using a 3-bit ad
 
 The expanded 64 x 32 memory unit and 512 x 32 memory unit are implemented similarly to each other. For both, it takes 8 smaller memory units, and it uses 3 of the most significant address bits to "choose" which smaller memory unit is used. The "choosing" is done by enabling the write or read flags of the smaller memory unit depending on the bigger memory unit's flags. Finally, it directs the rest of the address bits to the smaller memory unit address.   
 
-#comment("insert images maybe")
+#figure(
+  image("media/8x32_memory_unit.png"),
+  caption: [8x32 Memory Unit (cropped)],
+)
+#figure(
+  image("media/64x32_memory_unit.png"),
+  caption: [64x32 Memory Unit],
+)
 
 === 'Fuller' CPU 
 
@@ -443,7 +450,7 @@ Finally, the 8-bit outputs of the four ALU8s are recombined using splitters to f
 
 These are subcomponents that help with directing data from the memory units into the CPU and vise-versa.
 1. Program Counter (PC) is a 9-bit presettable counter that tracks the address of the instruction to be loaded. This either increments by 1 at the end of every instruction execution or is set to a specific address indicated by a JEZ instruction.  
-2. Current Instruction Register (CIR) is a 9-bit parallel-in parallel-out (PIPO) register stores the current instruction word depending on the address indicated in the Program Counter
+2. Current Instruction Register (CIR) is a 32-bit parallel-in parallel-out (PIPO) register stores the current instruction word depending on the address indicated in the Program Counter
 3. Operand Registers (OP1 & OP2) are 32-bit PIPO registers that store the current operands based on the current instruction.
 4. Step Counter (SC) is a 2-bit synchronous counter that tracks the current step of the processing cycle. This component increments on a *falling edge* as opposed to others. This is relevant in @Timing.
 These counters and registers are custom subcomponents made using D flip-flops and logic gates. Other auxillary components include multiplexers and demultiplexers of varying sizes made using 2:1 multiplexers, 1:2 demultiplexers, and logic gates.
@@ -453,7 +460,7 @@ To process a single instruction the CPU takes 4 clock cycles to fully execute th
 #figure(
   image("media/diagram_for_timing.png"), caption: [Diagram for CPU computation cycle])
 
-It is important to note that fetch finishes on the third cycle, and since the ALU and control components are combinational circuits, decode and execute also finishes on the third cycle. Store adequately finishes on the fourth cycle and the next instruction will be loaded on the next. It is important to note that the reason for four different cycles is that it is impossible to access the DMU in one single cycle.
+It is important to note that fetch finishes on the third cycle, and since the ALU and control components are combinational circuits, decode and execute also finishes on the third cycle. Store adequately finishes on the fourth cycle and the next instruction will be loaded on the next. It is important to note that the reason for four different cycles is that it is impossible to access the DMU multiple times in one single cycle.
 
 == Loader and Reader <loadandreader>
 While not necessary for the project, it provides an ample way to demonstrate how the CPU works and to *test* if it actually works (@testing). To load instructions and data, the $mono("load")$ flag must be set to 1. Per clock cycle, the target address ($i$) is incremented by $1_2$ starting from $0_2$ until the user stops loading onto the memory units. Before incrementing, $"IMU"[i] <- mono("IMU_load")$ and $"DMU"[i] <- mono("DMU_load")$. Similarly, to read data from the DMU, the $mono("read")$ flag must be set to 1. Per clock cycle, the target address again starts from $0_2$ and increments. At the same time, $mono("result") <- "DMU"[i]$.
@@ -524,4 +531,3 @@ Thus, $M_1 = S_2 + S_1 S_0$ and $M_0 = S_2 + S'_0$. These hold for the control u
 #pagebreak(weak: true)
 #list-of-figures()
 #list-of-tables()
-#list-of-listings()
