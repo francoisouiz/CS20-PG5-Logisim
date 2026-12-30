@@ -1,3 +1,2 @@
-# CS20 Logisim Portion
-Part 1: working
-Part 2: not yet started
+# CS20 PG-5 Submission
+Videos: https://drive.google.com/drive/folders/1dA7MUm2Bm3enjnKLSmIomAJW0vn56802?usp=sharing
