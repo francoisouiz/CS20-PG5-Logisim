@@ -105,13 +105,12 @@
     <comp lib="1" loc="(340,260)" name="AND Gate"/>
     <comp lib="1" loc="(340,440)" name="AND Gate"/>
     <comp lib="1" loc="(350,340)" name="XOR Gate"/>
-    <comp lib="1" loc="(350,590)" name="AND Gate">
+    <comp lib="1" loc="(420,510)" name="OR Gate"/>
+    <comp lib="1" loc="(470,590)" name="OR Gate">
       <a name="negate1" val="true"/>
     </comp>
-    <comp lib="1" loc="(420,510)" name="OR Gate"/>
-    <comp lib="1" loc="(470,590)" name="OR Gate"/>
     <wire from="(160,230)" to="(170,230)"/>
-    <wire from="(160,300)" to="(200,300)"/>
+    <wire from="(160,300)" to="(210,300)"/>
     <wire from="(160,380)" to="(190,380)"/>
     <wire from="(170,230)" to="(170,550)"/>
     <wire from="(170,230)" to="(180,230)"/>
@@ -119,12 +118,9 @@
     <wire from="(180,230)" to="(180,530)"/>
     <wire from="(180,230)" to="(250,230)"/>
     <wire from="(180,530)" to="(370,530)"/>
-    <wire from="(190,380)" to="(190,610)"/>
+    <wire from="(190,380)" to="(190,590)"/>
     <wire from="(190,380)" to="(210,380)"/>
-    <wire from="(190,610)" to="(290,610)"/>
-    <wire from="(200,300)" to="(200,570)"/>
-    <wire from="(200,300)" to="(210,300)"/>
-    <wire from="(200,570)" to="(300,570)"/>
+    <wire from="(190,590)" to="(390,590)"/>
     <wire from="(210,300)" to="(210,320)"/>
     <wire from="(210,320)" to="(240,320)"/>
     <wire from="(210,360)" to="(210,380)"/>
@@ -140,19 +136,18 @@
     <wire from="(250,240)" to="(290,240)"/>
     <wire from="(250,280)" to="(250,380)"/>
     <wire from="(250,280)" to="(290,280)"/>
-    <wire from="(290,610)" to="(300,610)"/>
     <wire from="(340,260)" to="(420,260)"/>
     <wire from="(340,440)" to="(350,440)"/>
     <wire from="(350,340)" to="(400,340)"/>
     <wire from="(350,440)" to="(350,490)"/>
     <wire from="(350,490)" to="(370,490)"/>
-    <wire from="(350,590)" to="(390,590)"/>
     <wire from="(390,550)" to="(390,570)"/>
     <wire from="(390,570)" to="(420,570)"/>
     <wire from="(390,590)" to="(390,610)"/>
-    <wire from="(390,610)" to="(420,610)"/>
+    <wire from="(390,610)" to="(410,610)"/>
     <wire from="(400,250)" to="(400,340)"/>
     <wire from="(400,250)" to="(510,250)"/>
+    <wire from="(410,610)" to="(420,610)"/>
     <wire from="(420,260)" to="(420,300)"/>
     <wire from="(420,300)" to="(510,300)"/>
     <wire from="(420,510)" to="(470,510)"/>
